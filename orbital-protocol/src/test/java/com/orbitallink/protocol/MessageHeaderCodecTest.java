@@ -74,7 +74,7 @@ class MessageHeaderCodecTest {
     }
     
     @Test
-    void shouldAcceptSatelliteId_1() {
+    void shouldDecodeValidHeader() {
         ByteBuffer buffer = createValidMessageHeaderBuffer();
         buffer.flip();
         MessageHeader header = assertDoesNotThrow(() -> MessageHeaderCodec.decode(buffer));
@@ -100,6 +100,15 @@ class MessageHeaderCodecTest {
     }
     
     @Test
+    void shouldAcceptSatelliteId_Max() {
+        ByteBuffer buffer = createValidMessageHeaderBuffer();
+        buffer.putInt(8, ProtocolConstants.MAX_SATELLITE_ID); // valid satellite ID at offset 8
+        buffer.flip();
+        MessageHeader header = assertDoesNotThrow(() -> MessageHeaderCodec.decode(buffer));
+        assertEquals(ProtocolConstants.MAX_SATELLITE_ID, header.satelliteId());
+    }
+
+    @Test
     void shouldThrowExceptionForInvalidSequenceNumber() {
         ByteBuffer buffer = createValidMessageHeaderBuffer();
         buffer.putLong(12, -1L); // invalid sequence number at offset 12
@@ -124,5 +133,19 @@ class MessageHeaderCodecTest {
         buffer.flip();
         ProtocolException ex = assertThrows(ProtocolException.class, () -> MessageHeaderCodec.decode(buffer));
         assertEquals("bad payload length: 999", ex.getMessage());
+    }
+
+    @Test
+    void shouldDecodeFromNonZeroPosition() {
+        ByteBuffer buffer = ByteBuffer.allocate(40);
+        buffer.put(new byte[8]); // filler bytes
+        ByteBuffer validHeader = createValidMessageHeaderBuffer();
+        validHeader.flip();
+        buffer.put(validHeader);
+        buffer.flip();
+        buffer.position(8); // skip the filler bytes
+        MessageHeader header = assertDoesNotThrow(() -> MessageHeaderCodec.decode(buffer));
+        assertEquals(1, header.satelliteId());
+        assertEquals(40, buffer.position()); // decode consumed exactly 32 bytes
     }
 }
