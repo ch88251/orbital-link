@@ -7,5 +7,7 @@ public record Telemetry (
   double velocity,
   double temperature,
   double batteryVoltage
-) {}
+) {
+  public static final int SIZE = 48;
+}
 

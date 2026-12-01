@@ -3,6 +3,7 @@ package com.orbitallink.protocol;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.BufferOverflowException;
+import java.nio.BufferUnderflowException;
 
 
 public final class TelemetryCodec {
@@ -11,7 +12,7 @@ public final class TelemetryCodec {
 
   public static void encode(Telemetry telemetry, ByteBuffer buffer) {
 
-    if (buffer.remaining() < MessageHeader.SIZE) {
+    if (buffer.remaining() < Telemetry.SIZE) {
       throw new BufferOverflowException();
     }
 
@@ -27,8 +28,8 @@ public final class TelemetryCodec {
 
   public static Telemetry decode(ByteBuffer buffer) {
 
-    if (buffer.remaining() < MessageHeader.SIZE) {
-      throw new BufferOverflowException();
+    if (buffer.remaining() < Telemetry.SIZE) {
+      throw new BufferUnderflowException();
     }
 
     buffer.order(ByteOrder.BIG_ENDIAN);
